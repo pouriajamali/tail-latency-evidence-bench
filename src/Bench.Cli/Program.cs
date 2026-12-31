@@ -18,7 +18,17 @@ try
     var version = Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
     if (args.Length == 1 && args[0] is "--help" or "--version")
     {
-        Console.WriteLine(JsonSerializer.Serialize(new { version, usage = "Offline synthetic open-loop evidence: demo NEW_DIRECTORY | run healthy|slow NEW_DIRECTORY [COUNT PERIOD_US CAPACITY RAW_CAPACITY SEED] | raw-cap-demo NEW_DIRECTORY. No exchange/wire latency claim." }));
+        Console.WriteLine(JsonSerializer.Serialize(new { version, usage = "Offline synthetic open-loop evidence: demo NEW_DIRECTORY | run healthy|slow NEW_DIRECTORY [COUNT PERIOD_US CAPACITY RAW_CAPACITY SEED] | raw-cap-demo NEW_DIRECTORY | fixed-rate-demo NEW_DIRECTORY. No exchange/wire latency claim." }));
+        return 0;
+    }
+
+    if (args.Length == 2 && args[0] == "fixed-rate-demo")
+    {
+        var directory = Fresh(args[1]);
+        var path = Path.Combine(directory, "fixed-rate.json");
+        using var output = new FileStream(path, FileMode.CreateNew);
+        JsonSerializer.Serialize(output, FixedRateExperiment.Compare(), options);
+        Console.WriteLine(JsonSerializer.Serialize(new { status = "RECORDED", path }));
         return 0;
     }
 
